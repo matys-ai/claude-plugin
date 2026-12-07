@@ -1,6 +1,6 @@
 ---
 name: ask
-description: Ask Matys, the AI data analyst, a business question about a connected datasource. Use when the user's question needs figures, trends, breakdowns or records from their company data (revenue, users, orders, retention, pipeline…), or when they mention Matys or Numize.
+description: Ask Matys, the AI data analyst, a business question about a connected datasource, or ask it to export the data as a CSV file. Use when the user's question needs figures, trends, breakdowns, records or an export from their company data (revenue, users, orders, retention, pipeline…), or when they mention Matys or Numize.
 argument-hint: "[business question]"
 ---
 
@@ -13,9 +13,9 @@ If the user passed a question with the command, it is: $ARGUMENTS
 ## Start
 
 1. Call `list_datasources` when you do not already have a confirmed datasource ID for the task, or when the available datasources may have changed. Select the datasource that covers the requested business domain; do not guess its ID. Reuse a confirmed ID for related requests.
-2. Call `send_message` with `message`, `datasourceId` and a new random UUID as `messageId`. Omit `chatId` for a new investigation. Keep the returned `chatId` for closely related follow-ups.
+2. Call `send_message` with `message`, `datasourceId` and a new `messageId` (see below). Omit `chatId` for a new investigation. Keep the returned `chatId` for closely related follow-ups.
 3. Use `get_chat` only when you need prior message history. Do not fetch the entire transcript before every follow-up. Use `list_chats` only to find an earlier investigation the user refers to.
-4. Matys returns text, not a chart object. When another agent will consume the answer, ask for compact text or a small table.
+4. The answer is in `content`, as text; a reply may also carry `downloads` and `dashboards` (below). When another agent will consume the answer, ask for compact text or a small table.
 
 If the Matys tools are missing or return an authentication error, tell the user to run `/mcp`, select `matys` and sign in. If `send_message` returns `subscription_lapsed` or `token_balance_exhausted`, stop and tell the user; retrying will not help.
 
@@ -23,10 +23,13 @@ If the Matys tools are missing or return an authentication error, tell the user 
 
 Matys treats a known `messageId` as the same message: sending it again never asks twice, it returns the reply to the first send. So:
 
-- **Every new message gets a new random UUID.** Never reuse an id for a different message, even in another session: you would get the old reply back.
-- **A running reply.** A reply that takes longer than about 45 seconds comes back as `{ chatId, runId, status: "running" }` and Matys keeps working. Call `send_message` again with the same `message`, `datasourceId`, `messageId` and the returned `chatId`: it joins the run and waits up to about 45 more seconds. Repeat until `status` is `complete`. Do not poll with `get_chat`: it shows the reply while it is still being written, with no sign of whether it is finished. If the reply is still running after about 10 minutes, tell the user and ask whether to keep waiting.
+- **Every new message gets a new UUID, generated with a tool** (`uuidgen`, or `python3 -c 'import uuid; print(uuid.uuid4())'`), never written by hand: a made-up UUID repeats across sessions. Reusing an id for a different message returns an old reply or an error. If you cannot generate one, omit `messageId`: the server picks one, but you then cannot retry or wait safely.
+- **A running reply.** A reply that takes longer than about 45 seconds comes back as `{ chatId, runId, status: "running" }` and Matys keeps working. Call `send_message` again with the same `message`, `datasourceId`, `messageId` and the returned `chatId`: it joins the run and waits up to about 45 more seconds. Repeat until `status` is `complete`. This overrides the tool description's advice to poll `get_chat`: `get_chat` shows the reply while it is still being written, with no sign of whether it is finished. If the reply is still running after about 10 minutes, tell the user and ask whether to keep waiting.
 - **A transport failure** (network error, client timeout): retry the same call with the same `messageId`.
-- **An error from Matys** (`Internal error` or a failure message): the run failed, and the same `messageId` would return the same failure. Narrow or rephrase the request and send it as a new message with a new `messageId`.
+- **`Datasource not found`**: call `list_datasources` again and pick a current datasource.
+- **`Chat not found`**: the chat is gone or not yours to edit. Omit `chatId` and start a new chat.
+- **`The message was already answered`**: that `messageId` was used before. Generate a new one.
+- **Any other error from Matys**: the run failed, and the same `messageId` would return the same failure. Narrow or rephrase the request and send it as a new message with a new `messageId`.
 - **`A reply is already running in this chat`**: an earlier message in this chat is still being answered. Wait for it by resending that earlier message with its `messageId`, then send yours.
 
 ## Files and dashboards in a reply
