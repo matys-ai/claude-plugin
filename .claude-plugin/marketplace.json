@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "matys",
-      "description": "Ask Matys, your AI data analyst, business questions about your connected datasources.",
+      "description": "Ask Matys, your AI data analyst, about your company data: answers, CSV exports, dashboards and direct SQL on your connected datasources.",
       "source": "./plugins/matys"
     }
   ]
