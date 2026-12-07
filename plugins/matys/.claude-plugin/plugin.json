@@ -1,8 +1,8 @@
 {
   "name": "matys",
   "displayName": "Matys",
-  "description": "Ask Matys, your AI data analyst, business questions about your connected datasources.",
-  "version": "0.1.0",
+  "description": "Ask Matys, your AI data analyst, about your company data: answers, CSV exports, dashboards and direct SQL on your connected datasources.",
+  "version": "0.2.0",
   "author": {
     "name": "Matys",
     "url": "https://www.matys.ai"
@@ -15,7 +15,8 @@
     "data",
     "sql",
     "bi",
-    "mcp"
+    "mcp",
+    "dashboards"
   ],
   "license": "MIT"
 }

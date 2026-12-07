@@ -2,7 +2,7 @@
   "mcpServers": {
     "matys": {
       "type": "http",
-      "url": "https://numize.up.railway.app/api/mcp/mcp"
+      "url": "https://www.matys.ai/api/mcp/mcp"
     }
   }
 }
