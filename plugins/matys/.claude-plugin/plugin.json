@@ -9,6 +9,9 @@
   },
   "homepage": "https://www.matys.ai",
   "privacyPolicyUrl": "https://www.matys.ai/privacy",
+  "termsOfServiceUrl": "https://www.matys.ai/terms",
+  "documentationUrl": "https://www.matys.ai/docs/integrations/mcp",
+  "supportUrl": "https://github.com/matys-ai/claude-plugin/issues",
   "repository": "https://github.com/matys-ai/claude-plugin",
   "keywords": [
     "analytics",
