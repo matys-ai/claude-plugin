@@ -13,11 +13,22 @@ If the user passed a question with the command, it is: $ARGUMENTS
 ## Start
 
 1. Call `list_datasources` when you do not already have a confirmed datasource ID for the task, or when the available datasources may have changed. Select the datasource that covers the requested business domain; do not guess its ID. Reuse a confirmed ID for related requests.
-2. Call `send_message` with `message` and `datasourceId`. Omit `chatId` for a new investigation. Keep the returned `chatId` for closely related follow-ups.
-3. Use `get_chat` only when you need prior message history. Do not fetch the entire transcript before every follow-up. Use `list_chats` only to find an earlier investigation the user refers to.
+2. Call `send_message` with `message`, `datasourceId` and a fresh `messageId` (letters, digits, `-` or `_`, at most 64 characters). Omit `chatId` for a new investigation. Keep the returned `chatId` for closely related follow-ups.
+3. Use `get_chat` only to wait for a running reply (below) or when you need prior message history. Do not fetch the entire transcript before every follow-up. Use `list_chats` only to find an earlier investigation the user refers to.
 4. Matys returns text, not a chart object. When another agent will consume the answer, ask for compact text or a small table.
 
 If the Matys tools are missing or return an authentication error, tell the user to run `/mcp`, select `matys` and sign in. If `send_message` returns `subscription_lapsed` or `token_balance_exhausted`, stop and tell the user; retrying will not help.
+
+## Long replies and retries
+
+- A reply that takes longer than about 45 seconds comes back as `{ chatId, runId, status: "running" }`. Matys keeps working. Call `get_chat` with that `chatId` until the last message is the assistant's reply to your question. Do not send the question again.
+- If a `send_message` call fails or times out on the transport, retry it with **the same `messageId`**: the retry joins the first run and returns its reply instead of asking twice. Use a new `messageId` for every new message.
+- `Chat already has an active run` means an earlier reply in that chat is still running: wait for it with `get_chat` before sending the next message.
+
+## Files and dashboards in a reply
+
+- **CSV exports.** When the user wants a file, or the full list behind a large result, ask Matys to export it as CSV. The reply's `downloads` lists each file with its `url`, `rowCount` and `expiresAt`. Give the user the link as-is. A link works for 60 minutes; ask Matys again for a fresh one once it has expired.
+- **Dashboards.** Matys can list, create and edit dashboards; use the `dashboard` skill for that. It only touches a dashboard when the message asks for it.
 
 ## Compose a complete first request
 
@@ -44,7 +55,7 @@ Do not invent table names, column names, coded-value meanings, or customer-speci
 - Reuse a tested *business-question* template for a repeated question, changing the entity and dates as needed. Still request fresh data.
 - Continue the same chat for a genuine follow-up so its established scope carries forward. Start a new chat for a different investigation rather than carrying an unrelated, long history.
 - If Matys reports an error or ambiguity, correct the specific disputed **business assumption** or clarify the requested scope. Do not write replacement SQL for Matys, repeat the same failed request unchanged, or add speculative instructions. If the issue remains unresolved, explain what needs clarification.
-- If `send_message` times out, narrow the scope of the request (shorter window, fewer breakdowns) rather than resending it unchanged.
+- If a reply keeps running far longer than the question warrants, or fails on a timeout, narrow the scope of the request (shorter window, fewer breakdowns) in a new message rather than resending it unchanged.
 - If two answers conflict, request one focused reconciliation: the common population, differing definitions or filters, a side-by-side count where useful, and the corrected figure. Do not silently choose one.
 
 ## Response contract
@@ -57,7 +68,7 @@ Matys may use SQL to verify an answer without returning it. **Do not ask for SQL
 
 ## User-supplied SQL exception
 
-If the user supplies SQL, you may pass **that SQL** to Matys. If the user explicitly requires it to be run unchanged, say so and request the raw result. Do not replace it with a semantically similar query. If it fails, report the failure and ask permission before modifying it.
+If the user supplies SQL, you may pass **that SQL** to Matys, or run it yourself with the `sql` skill when the user wants the raw rows. If the user explicitly requires it to be run unchanged, say so and request the raw result. Do not replace it with a semantically similar query. If it fails, report the failure and ask permission before modifying it.
 
 ## Stop condition
 
