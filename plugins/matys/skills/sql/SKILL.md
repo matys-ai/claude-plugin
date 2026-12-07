@@ -1,6 +1,6 @@
 ---
 name: sql
-description: Query a Matys datasource directly with read-only SQL, following the organization's business context, and export full results as CSV. Use when the user supplies SQL to run, wants raw rows or a CSV file from a precise query, or explicitly asks Claude to write and run the SQL itself instead of asking the Matys analyst.
+description: Query a Matys datasource directly with read-only SQL, following the organization's business context, and export full results as CSV. Use when the user supplies SQL to run or export, or explicitly asks Claude to write and run the SQL itself instead of asking the Matys analyst. For plain business questions and exports, use the ask skill.
 argument-hint: "[SQL or data request]"
 ---
 
@@ -9,12 +9,11 @@ argument-hint: "[SQL or data request]"
 The Matys tools `execute_sql_query`, `get_context` and `extract_data` let you query a datasource yourself. Prefer the `ask` skill for business questions: the Matys analyst knows the schema and answers in one round trip. Use direct SQL when:
 
 - the user supplied SQL to run, or
-- the user wants the raw rows or a CSV of a precise query, or
 - the user explicitly wants you to write and run the SQL.
 
 If the user passed a request with the command, it is: $ARGUMENTS
 
-If these tools are missing, the Matys server does not offer direct SQL to this account: fall back to the `ask` skill.
+If these tools are missing, this Matys server does not offer direct SQL: fall back to the `ask` skill.
 
 ## Before writing SQL
 

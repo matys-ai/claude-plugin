@@ -10,7 +10,7 @@ Matys answers by following a written business context: the organization's global
 
 If the user passed a request with the command, it is: $ARGUMENTS
 
-If `get_context` is missing, the Matys server does not offer these tools to this account: tell the user to look at the context in Matys. If only `edit_context` is missing, you can read the context but not change it: propose the change and tell the user to make it in Matys.
+If `get_context` is missing, this Matys server does not offer these tools: tell the user to look at the context in Matys. If only `edit_context` is missing, you can read the context but not change it: propose the change and tell the user to make it in Matys.
 
 ## Read
 
@@ -23,6 +23,8 @@ Call `get_context`. The organization context comes in an `<organization-context>
 1. Edit **only when the user explicitly asks** to change the organization context. Never edit it to work around a wrong answer on your own initiative: propose the change and wait.
 2. Call `get_context` first. If it has no `<organization-context>` block, the organization context is empty and `edit_context` cannot add to it: tell the user to write its first version in Matys. Show the user the exact change you will make and get their go-ahead.
 3. Call `edit_context` with `edits`: each `oldStr` MUST be an exact, unique substring copied from the **`<organization-context>` block**, never from a group context; `newStr` replaces it, and an empty `newStr` deletes it. Batch related edits in one call.
-4. On `edit_failed` or `conflict`, re-anchor your `oldStr` against the returned `currentContent` and retry once. On `too_long`, tell the user the context is over its size limit and propose what to trim. If the user is not an admin, the tool says so: tell them to ask an admin.
+4. On `edit_failed`, re-anchor your `oldStr` against the returned `currentContent` and retry once. On `conflict`, someone else changed the context meanwhile: show the user the new text around your edit and get their go-ahead again before retrying. On `too_long`, tell the user the context is over its size limit and propose what to trim. If the user is not an admin, the tool says so: tell them to ask an admin.
+
+A saved result with `fallbackEdits` means the text matched was not an exact copy of your `oldStr`: tell the user which `matchedText` was replaced.
 
 Group contexts cannot be edited through these tools.

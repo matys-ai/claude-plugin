@@ -6,7 +6,14 @@ argument-hint: "[what the dashboard should show or change]"
 
 # Matys: dashboards
 
-Matys builds dashboards itself. You describe the dashboard in business terms through `send_message`; Matys picks the data, writes the queries and lays out the charts. Follow the `ask` skill for datasources, `messageId`, running replies and retries.
+Matys builds dashboards itself. You describe the dashboard in business terms through `send_message`; Matys picks the data, writes the queries and lays out the charts.
+
+## Sending
+
+- Give each new message a new UUID as `messageId`, generated with a tool (`uuidgen`), never written by hand.
+- A reply that takes longer than about 45 seconds returns `status: "running"`. Call `send_message` again with the same `message`, `datasourceId`, `messageId` and the returned `chatId` until `status` is `complete`. Do not send the request with a new id while it runs: you would ask for the dashboard twice.
+- On a network error, retry with the same `messageId`. On an error from Matys, tell the user before asking again.
+- If `send_message` returns `subscription_lapsed` or `token_balance_exhausted`, stop and tell the user.
 
 If the user passed a request with the command, it is: $ARGUMENTS
 

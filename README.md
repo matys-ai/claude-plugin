@@ -8,6 +8,8 @@ It ships:
   - `list_datasources`, `send_message`, `list_chats`, `get_chat`: ask the Matys analyst. Its replies can export CSV files and create or edit Matys dashboards.
   - `execute_sql_query`, `extract_data`: run read-only SQL against a datasource and export the full result as CSV.
   - `get_context`, `edit_context`: read the business context Matys follows; admins can edit the organization context.
+
+  The direct SQL and context tools are switched on per Matys deployment, so a server may not offer them. The skills fall back to asking Matys when they are absent.
 - **Skills**
   - `ask`: phrase business questions so Matys answers in few, grounded round trips, waits for long replies and retries safely.
   - `dashboard`: create, edit or list Matys dashboards.
