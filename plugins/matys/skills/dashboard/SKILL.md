@@ -26,7 +26,7 @@ State what each chart shows: the metric and its definition, the breakdown, the d
 The reply's `dashboards` lists each dashboard it created or edited, with its `name`, `url` and `status`:
 
 - `started`: the dashboard agent is building it. **The charts appear within a few minutes**, after the reply. Give the user the `url` and say so. Do not poll and do not send the request again.
-- `busy`: the dashboard was still working on an earlier request, so this one was not sent. Tell the user, and send it again once the earlier change has landed.
+- `busy`: the dashboard was still working on an earlier request, so this one was not sent. Do not resend it at once. Tell the user, and offer to send it again once they see the earlier change on the dashboard.
 - `failed`: the dashboard was created but its agent could not start. Tell the user and give them the `url`.
 
 You cannot read a dashboard's charts through the tools. To check what is on a dashboard, ask Matys in the same chat.

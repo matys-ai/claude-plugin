@@ -31,8 +31,8 @@ If these tools are missing, the Matys server does not offer direct SQL to this a
 
 ## Large results and files
 
-- When a list is over 100 cells (rows × columns), show the user the first 10 rows from `execute_sql_query`, then call `extract_data` with the same `datasourceId` and `sql` and a short `fileName` for the full result.
-- Call `extract_data` too whenever the user asks for a file.
+- When a list is over 100 cells (rows × columns), show the user the first 10 rows from `execute_sql_query`, then call `extract_data` with the same `datasourceId` and `sql` and a short `fileName` for the full result. When you expect a large list, run the preview with `rowLimit: 10` so the query is not read twice in full.
+- When the user only asks for a file, call `extract_data` directly, without a preview.
 - `extract_data` returns a CSV download `url`, valid 60 minutes. Give it to the user as-is, with the row count. Call it again for a fresh link once it has expired.
 
 ## Report
