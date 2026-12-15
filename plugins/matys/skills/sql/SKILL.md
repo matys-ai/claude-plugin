@@ -11,8 +11,6 @@ The Matys tools `execute_sql_query`, `get_context` and `extract_data` let you qu
 - the user supplied SQL to run, or
 - the user explicitly wants you to write and run the SQL.
 
-If the user passed a request with the command, it is: $ARGUMENTS
-
 If these tools are missing, this Matys server does not offer direct SQL: fall back to the `ask` skill.
 
 ## Before writing SQL

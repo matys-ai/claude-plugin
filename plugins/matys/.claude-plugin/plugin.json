@@ -2,7 +2,7 @@
   "name": "matys",
   "displayName": "Matys",
   "description": "Ask Matys, your AI data analyst, about your company data: answers, CSV exports, dashboards and direct SQL on your connected datasources.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Matys",
     "url": "https://www.matys.ai"
