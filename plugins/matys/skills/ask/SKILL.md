@@ -8,8 +8,6 @@ argument-hint: "[business question]"
 
 Use this skill when a user's question requires data from a datasource connected to Matys. Matys is the data analyst; you are its client. Aim for the **fewest grounded round trips**, not the fewest queries at the expense of correctness.
 
-If the user passed a question with the command, it is: $ARGUMENTS
-
 ## Start
 
 1. Call `list_datasources` when you do not already have a confirmed datasource ID for the task, or when the available datasources may have changed. Select the datasource that covers the requested business domain; do not guess its ID. Reuse a confirmed ID for related requests.
@@ -17,13 +15,13 @@ If the user passed a question with the command, it is: $ARGUMENTS
 3. Use `get_chat` only when you need prior message history. Do not fetch the entire transcript before every follow-up. Use `list_chats` only to find an earlier investigation the user refers to.
 4. The answer is in `content`, as text; a reply may also carry `downloads` and `dashboards` (below). When another agent will consume the answer, ask for compact text or a small table.
 
-If the Matys tools are missing or return an authentication error, tell the user to run `/mcp`, select `matys` and sign in. If `send_message` returns `subscription_lapsed` or `token_balance_exhausted`, stop and tell the user; retrying will not help.
+If the Matys tools are missing or return an authentication error, tell the user to sign in to the Matys server from Claude's MCP server settings. If `send_message` returns `subscription_lapsed` or `token_balance_exhausted`, stop and tell the user; retrying will not help.
 
 ## Long replies and retries
 
 Matys treats a known `messageId` as the same message: sending it again never asks twice, it returns the reply to the first send. So:
 
-- **Every new message gets a new UUID, generated with a tool** (`uuidgen`, or `python3 -c 'import uuid; print(uuid.uuid4())'`), never written by hand: a made-up UUID repeats across sessions. Reusing an id for a different message returns an old reply or an error. If you cannot generate one, omit `messageId`: the server picks one, but you then cannot retry or wait safely.
+- **Every new message gets a new random UUID, generated with a tool, never written by hand**: a made-up UUID repeats across sessions. Reusing an id for a different message returns an old reply or an error. If you cannot generate one, omit `messageId`: the server picks one, but you then cannot retry or wait safely.
 - **A running reply.** A reply that takes longer than about 45 seconds comes back as `{ chatId, runId, status: "running" }` and Matys keeps working. Call `send_message` again with the same `message`, `datasourceId`, `messageId` and the returned `chatId`: it joins the run and waits up to about 45 more seconds. Repeat until `status` is `complete`. This overrides the tool description's advice to poll `get_chat`: `get_chat` shows the reply while it is still being written, with no sign of whether it is finished. If the reply is still running after about 10 minutes, tell the user and ask whether to keep waiting.
 - **A transport failure** (network error, client timeout): retry the same call with the same `messageId`.
 - **`Datasource not found`**: call `list_datasources` again and pick a current datasource.

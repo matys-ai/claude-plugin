@@ -8,8 +8,6 @@ argument-hint: "[what to read or change]"
 
 Matys answers by following a written business context: the organization's global context, plus the context of each group the user belongs to. `get_context` reads it; `edit_context` changes the organization context.
 
-If the user passed a request with the command, it is: $ARGUMENTS
-
 If `get_context` is missing, this Matys server does not offer these tools: tell the user to look at the context in Matys. If only `edit_context` is missing, you can read the context but not change it: propose the change and tell the user to make it in Matys.
 
 ## Read
